@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>스도쿠 풀기</title>
-<meta name="claude:search" content="A Korean-language Sudoku puzzle solved in the browser as if on a printed sheet. The player picks easy, medium or hard, writes numbers and small pencil notes, and erases them. It has a purple look with printed puzzle digits and handwritten player digits, and gives no hints, checking or timer. Also known as a number place puzzle.">
+<meta name="claude:search" content="A Korean-language Sudoku puzzle solved in the browser as if on a printed sheet. The player picks easy, medium or hard, switches between entering numbers and small candidate digits, and erases them. It has a purple look with printed puzzle digits and handwritten player digits, and gives no hints, checking or timer. Also known as a number place puzzle.">
 <style>
 /* Handwritten digits 1-9 only, from the Gaegu font (SIL Open Font License) */
 @font-face{font-family:Pencil;font-weight:700;src:url(data:font/woff2;base64,d09GMgABAAAAAAvQABAAAAAAFkgAAAt4AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwwcLgZgADwIMAmFZhEICpxImUMLGAABNgIkAywEIAWCZAcgDIE3G5cTERWtHpJppCycv9//5dT+2C5JLcuxX1SQAmiX0UmJ1MZaAL7uezO7PNrlEUWGBbPcRiVHBeLDfU8INoJNa4EIJQYpkHhTqpc0IS3tUdLeNFScE9ecuLyYc3m33JspAbRfv3pzxlU0i5dmEtOe2df3MfEomglRLEIS8WYWCRFCoTaomUSoQFRsc43uHzzhqNL1AAEA12zCrhrjsYKJ3g0KRJ97/JVnQXjp8bdeAQHqtdAoqtdrwwQ7AkdgSPXqcAagKatzBE/DMwHoNrDRMs+0bu16Cb4BCRYE/qyPhb8Df8PPFq8BSAmMAurSQe4dgtMFCA76CRCCju5DIVQLvJyXsbsEM+r1+g/1G1asK0ASHoGHXv0J6+2A0GcAgUWXXsKHjth6H0ZsSe5B6DPVR/X3fUhMOggj+GaPPhL3oTMmST3PJzz0WNyHrpgPnV1y3IfumNTrBVt7tyWbVYlKdO1TVOqVnnv8KS/Uurr0tmTz01SdJnmwPfl8c3MlKXvLVXG0zdOqujDuQ8xEItRGVbqkF15OvJCtr/lf3Id4bD2fINi2Jbk16eGE6C1PqKIsSz3eiS1J70RClFU17sNUkRtJUs/bz0flmtY+tavemG7gKtuT3nLRA5XSg+s0yx6mVKTNautYPpxoTBRBanmHD43tvGBrj4/wlvPzcLMsdh+zWW6WVVFWE3EfZsTWb0/2JERZFnkIM517hFlmJ2b9DnMqYzx3zOeNxnwL4vP/1IWV4RdtBwhQvQ5jIkedX2hYOgogoDebF6NNJUTnsMaoWOpXA61qsPXQMEfZ8OCWGWOWxMYI88c9Czj1TQpwmDHFBsyjpQFbVo6jRn+m0UQkg4gTMeoP6zgImVnRcXmt/CRjHMdRg6OMRO0fZ2cFEdF1I+7pbtNxnIiLCEdzuZzArFKJoxVEBgbcyH1eO1hOA17MSpYlMKVDO4C087y2C/CT1oU7ZzhaQcQdHGwvXj8+gBxEDnE0UUOm67qR4439BY5SlhNKJcY4isjA8cPtRV4r5vPhfNm2Aadi+YO70oCfZErqTpRxtJH00QItcLRWKzQYiExz+/pMXgNsVb0ORec1E0yT1/JhbV6f0Y9IFpH+TD9yeJ3XtbBup9OAU1EdWMZrB1rz7+1bKh2Zf+c19CPiuofbzWJkmYvI7kM1juY4WigUEImIJJt1gLV47QCvmY3LHDiA8oBnG7U2p9pWsFJR7ezFq/Fv/t4BK/NL+zl66dg9RLJTvr9//3774YheBswsv4PlhMWs2jHIa/l8Pqzbtq18t5OusQCf5LXuaQ569s4dhXG0jTjZ7BTHcbKi4ziOaNTamMBygiHoZhVEnGKR54u8poVNjYuE52hzdMBP6jZvzztyh6OXLh1qqCCSzbqRZZXdiJy+fr89f7C8C3CqWm3Ry+XyA4ZXfjULcKfZvQ8R1agUCg1sv18FbIfLd+fcR+RZKxVVLMtiAqtWSxw9hIjpZEVzSvOsgHOVXC6X4yitHZsclP6HirjHDw/y2t0dCuHoBsYsBrjMa/PMw9EfQyM+/erTYaM7X5DHjRwxnAt+JvHzbrkNY359c9aYwIQPO4K81+9LeOxNg5psluC8DW2X8/ynl18i6sdsloD9IZr+ocgxPmK71W7vcXYI3LQRF40btGVg3SO//jb6wjKpzPnaDZvHqs+GR7qK3xYY664X78xWDI9dccl1Ysu4GwKf3V52lTb0POkzkkPMLfGh8+fbP9qc9f3jl+72eYf5lnKfLj+z25lwlNXEfA80yuVLX3p4zngnHvTT7k/7v9EbX3zCPSDt2dl2c+C6uHDEa38jPvbCiMf519yvN2RXCiMe+XkzO4k0nG2rzhMHzKzyDC+/ldtS6rAxz46qdpZUV5cMH775DBcvI05X3R5ML5NsdI7IXmpzbPswPNzaTxNF4hyfLVoaIs/405a0c2nZgdxot8fnoTzuUIRxS9M6Sv3/F20YPtnxwF2BsbWVfEUx2/Dz8UXZ5At9qVBgdmAh62h32GaM8zhpKu5YsH4JkfyQ873roWIUqRyncFVlNS4beqRodlHR8PTF/WLH6MjAvlgkf+htRqkfPvrn3zi/72BAT9D9HZ8OmtLen21w3Hzrq2vc1sCH8t8zUtfXXng2+bboeOredcOmf/TMwWG+UwY4oZRL2stj1yjH2Gdya9hRA1+pWfh2sZAS3cu+eal0wuGzm+ePjcWk4yMfHrp0qn5umYX+lQ7M57wvzT3HiSt9Via71GNzp+noJbvD6iMP3RdNuJI3/dLKVgUf65vUODghXPDbEvOHiwU22TJX957Tp70bDNpz4XsTf31zKLrMtdPtvGbyZ57yf27/9AmRcfM3N6TGP7osVHV1mOZDxZ1B9Nqa3P+rF5YIxpritt4pIzeOSQ5aP8XKgaMca954/4ItD/lHLHFbF/03l6CdlRfNfHSKiznvrbv4r+6qCgpqT6e9Y3hoaDK80ft84UErd45lq5d1XpgI/51M1CWQRx18aEgQeTAoRUNCD8EGBiIYVILBQDDoBIPRYDAbDFaBwS4wOAUGV4PB3WDwBBi4JulWvAoGn4IBOckEw5qwFUzYZBMMa8JVMOGSTTCsCbZgopQ1ES6YCMsmSlkT0YKJqGxeUrmwUk7Xius+BNTSPDKorO9ggmJNWAsrdETLO47qEPREPTL6t+mXiTxaUG6zR7biLZTjK5SDnKSHUIRyBFCOAVWaHuPMs9Ze57nOWU9Pdk0SNaMRFbrN6gVvGJ/m8Xg8Ho/H4/F4PB4fwPOu6ZXzaAXPlTivZqJVNiG9Y56UlkgkEolEIpFIJBJpH0n89FqwemKRESnvcjpWHahVnaqWSCWkUilKSjEiNcKY2hjt+/QhI5POyMjIBAKBQCAQCAQCgUAgEAgEAvWMOjLqo3q5Sk2pWrToMzg12NDU0MLnlRXorqBleR5dCCohKCJCkZbWornZXNM6o1UmTHYKss0IaYFAIBAIBAKBQCAQEoKhKlRkpEK7JFdjbKbrnZpgo9Z3RPfMwD69CspKxTZVnFcjTGSdPyZHxDvuwHJti2wiy5pwFkw43Qdf4x+JsZlAoRm4JNoRld9XcZIPfDWnyoFc4kClUqlUKpVKpVKpaZWaUDMNhb0a9O+ZQqBnDcoEhKKQvCt8SgExsb1TgTFHVFv43hw5v9Fa4y/WI/JogvhWTdCAVxHTIpFIJBKJRCKRSCTuI0aj6X2gxc+IIJUgTFfgP5pNwYi1ipbm9KNQKBQKhUKhUCiUtEKhrJ9HB/xQvCXTITc8CQMjbTAYDAaDwWAwGAwGY/08JBigTOaCXUODltZotLo2CdBoNBqNRqMltGpVq6pR1qteHycE6u0evmEeUZShPejqOapRDoV6xI+Ky/GRxoz6TibONvRASafT6XQ6nU6n0+lpnU7vTNeW8mPEZc03X0lN8TT/SoeoLzLLeQ88kd2xuuNrd5c89P9T/3uoZeRfIGD7j5B/uPC/4QKo+v+f+v9RatlfiSyvyUEWAOIGHCMZdJLFqCHjaCa+xjjiI3QSb6OaLEEnyYxO4kpT68FBHAP92rokGMTQvO6yPFidRmP2n4t2S1Fr5lDcvBtEgMGVg0jQuHAQhWrkBlnAY+ogK/zoHmQDj/qqu/kqwFzkkMNSZCBDxgrMwHLMw1Lk6J7Cine5ECkswXLMgYwh6EQ/ujANszAHK5FEK5ZgIWZiNGZh+aPTlmDxH5WzIoU00o91i5Uu/+gmjEIfxmAwmsyVVntUq23N6UuxVl59juxfGUMd0qhFI2IYibmYhZh1U4dieWv5fMzCjAfX17ESOcy1TX3F36Fs50T/fYUYxrkAHCMejoIL9QniQXjQjDpUIQwOnDeTwINwoeX4OA/CjaY7rpYHCwu0hAln+X6aieoLud/iRtx0jVgHRqTi6REJ6RHJeJqFnAQA) format("woff2")}
@@ -27,7 +27,7 @@ button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--
   min-height:48px;padding:8px;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-#new,[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600}
+#new,#note .on{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600}
 #board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:3px solid var(--thick);border-radius:8px;overflow:hidden;background:var(--card)}
 #board button{aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
   line-height:1;display:grid;place-items:center;background:none;color:var(--accent);font:700 9cqw/1 Pencil,cursive;user-select:none;-webkit-user-select:none}
@@ -44,6 +44,9 @@ button:disabled{opacity:.4;cursor:default}
 #pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
 #pad button{padding:0;font:700 30px/1 Pencil,cursive;color:var(--accent)}
 #tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#note{display:grid;grid-template-columns:1fr 1fr;padding:4px;gap:2px}
+#note span{display:grid;place-items:center;border-radius:5px;color:var(--muted)}
+#note .on{color:var(--on)}
 dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);padding:20px;width:min(340px,calc(100vw - 32px))}
 dialog::backdrop{background:#0009}
 dialog h2{margin:0 0 4px;font-size:20px}
@@ -67,7 +70,7 @@ input{font:inherit;width:72px;min-height:44px;padding:6px 10px;color:var(--ink);
   <div id="side">
     <div id="pad"></div>
     <div id="tools">
-      <button id="note" aria-pressed="false">작게 쓰기</button>
+      <button id="note"><span class="on">입력</span><span>후보</span></button>
       <button id="erase">지우개</button>
       <button id="new">새 문제</button>
     </div>
@@ -398,7 +401,9 @@ function draw() {
     else b.textContent = "";
     b.ariaLabel = `${Math.floor(p / 9) + 1}행 ${p % 9 + 1}열, ${x || "빈칸"}${given ? ", 문제 숫자" : ""}`;
   });
-  $("note").ariaPressed = small;
+  const [full, cand] = $("note").children;
+  full.className = small ? "" : "on"; cand.className = small ? "on" : "";
+  $("note").ariaLabel = `입력/후보 전환, 지금은 ${small ? "후보" : "입력"}`;
   $("info").textContent = `${DIFF_KO[g.diff]} · 단서 ${g.board.filter(Boolean).length}개`;
 }
 
