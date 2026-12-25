@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>스도쿠 풀기</title>
-<meta name="claude:search" content="A Korean-language Sudoku game played in the browser. The player picks easy, medium or hard, fills a 9 by 9 board by touch or keyboard, and uses pencil notes, undo, hints and a timer. Purple and white board with a number pad. Also known as a number place puzzle.">
+<meta name="claude:search" content="A Korean-language Sudoku game played in the browser. The player picks easy, medium or hard, fills a 9 by 9 board by touch or keyboard, and writes pencil notes, erases and undoes, much like on paper, with no hints or automatic checking until the board is full. There is a timer. Purple and white board with a number pad. Also known as a number place puzzle.">
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#ebe4f8,#1c1a22);--card:light-dark(#fff,#262330);--ink:light-dark(#221f2e,#ece9f5);
   --muted:light-dark(#665d7d,#aaa3bf);--line:light-dark(#d3cae4,#454054);--thick:light-dark(#5b4a86,#9084b5);
   --accent:light-dark(#6a3fc4,#ab8ff5);--on:light-dark(#fff,#15121c);
-  --peer:light-dark(#f3eefc,#2f2a3e);--same:light-dark(#d8c8f7,#4b3d73);--sel:light-dark(#bfa5f0,#66509f);
-  --err:light-dark(#b3261e,#ff8f82);--errbg:light-dark(#fbdcd8,#552a2d)}
+  --sel:light-dark(#bfa5f0,#66509f);
+  --err:light-dark(#b3261e,#ff8f82)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -36,27 +36,20 @@ button:disabled{opacity:.4;cursor:default}
 #board button:nth-child(n+19):nth-child(-n+27),#board button:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--thick)}
 #board button:nth-child(n+73){border-bottom:0}
 #board .given{color:var(--ink);font-weight:700}
-#board .peer{background:var(--peer)}#board .same{background:var(--same)}
-#board .bad{background:var(--errbg);color:var(--err)}
 #board .sel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--accent)}
-#board .bad.sel{background:var(--errbg)}
 #board button:focus-visible{outline:0}
 .notes{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;padding:4%;font-size:2.7cqw;color:var(--muted);font-weight:400}
 .notes i{font-style:normal;display:grid;place-items:center}
-.notes .hit{color:var(--accent);font-weight:800}
 #cover{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:var(--card);border:3px solid var(--thick);border-radius:8px;text-align:center;padding:20px}
 #cover p{margin:0}#cover strong{font-size:24px}
 #msg{min-height:24px;margin:0;font-size:15px;color:var(--muted)}
 #msg.err{color:var(--err)}
 #tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-#tools button{padding:8px 2px;font-size:15px}
+#tools button{padding:8px 0;font-size:clamp(13px,3.7vw,15px);white-space:nowrap}
 #pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
 #pad button{padding:6px 0;font-size:24px;line-height:1.1;font-weight:600;color:var(--accent)}
-#pad small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
 #side{display:grid;gap:12px;align-content:start}
-.opts{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between}
 label{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
-input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 input[type=number]{font:inherit;width:72px;min-height:44px;padding:6px 10px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
 .keys{font-size:14px;color:var(--muted);margin:0;display:none}
 dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);padding:22px;width:min(380px,calc(100vw - 32px))}
@@ -93,13 +86,9 @@ dialog p{margin:0;color:var(--muted);font-size:15px}
       <button id="undo">취소</button>
       <button id="redo">다시</button>
       <button id="erase">지우기</button>
-      <button id="hint">힌트</button>
-    </div>
-    <div class="opts">
-      <label><input type="checkbox" id="check"> 틀린 숫자 바로 표시</label>
-      <button id="fill">메모 자동 채우기</button>
       <button id="reset">처음부터</button>
     </div>
+    <button id="grade" class="primary" hidden>정답 맞춰 보기</button>
     <p class="keys">방향키로 이동, 1~9 입력, N 메모, Backspace 지우기, Ctrl+Z 취소</p>
   </div>
 </main>
@@ -410,7 +399,7 @@ const cells = [...Array(81).keys()].map(p => {
 });
 const pads = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => {
   const b = document.createElement("button");
-  b.innerHTML = `${d}<small></small>`;
+  b.textContent = d;
   b.onclick = () => enter(d);
   $("pad").append(b);
   return b;
@@ -422,35 +411,26 @@ const clock = s => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60
 const playable = () => g && !g.done && !paused && !busy;
 const save = () => { if (g) store(KEY, g); };
 const snap = () => ({ val: g.val.slice(), notes: g.notes.slice() });
-const conflict = p => g.val[p] && PEERS[p].some(q => g.val[q] === g.val[p]);
 
 function draw() {
   if (!g) return;
-  const v = sel >= 0 ? g.val[sel] : 0;
   cells.forEach((b, p) => {
     const x = g.val[p], given = !!g.board[p];
-    const bad = conflict(p) || (g.check && x && x !== g.solution[p]);
-    b.className = [given && "given", sel >= 0 && PEERS[sel].includes(p) && "peer", v && x === v && "same",
-      bad && "bad", p === sel && "sel"].filter(Boolean).join(" ");
+    b.className = [given && "given", p === sel && "sel"].filter(Boolean).join(" ");
     if (x) b.textContent = x;
     else if (g.notes[p]) b.innerHTML = `<span class="notes">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d =>
-      `<i class="${d === v ? "hit" : ""}">${g.notes[p] >> (d - 1) & 1 ? d : ""}</i>`).join("")}</span>`;
+      `<i>${g.notes[p] >> (d - 1) & 1 ? d : ""}</i>`).join("")}</span>`;
     else b.textContent = "";
-    b.ariaLabel = `${Math.floor(p / 9) + 1}행 ${p % 9 + 1}열, ${x || "빈칸"}${given ? ", 문제 숫자" : ""}${bad ? ", 확인 필요" : ""}`;
+    b.ariaLabel = `${Math.floor(p / 9) + 1}행 ${p % 9 + 1}열, ${x || "빈칸"}${given ? ", 문제 숫자" : ""}`;
   });
   const on = playable();
-  pads.forEach((b, i) => {
-    const left = Math.max(0, 9 - g.val.filter(x => x === i + 1).length);
-    b.lastChild.textContent = left;
-    b.ariaLabel = `${i + 1}, ${left}개 남음`;
-    b.disabled = !on || (!left && !(sel >= 0 && g.val[sel] === i + 1));
-  });
-  for (const id of ["erase", "hint", "fill", "reset", "note"]) $(id).disabled = !on;
+  for (const b of pads) b.disabled = !on;
+  for (const id of ["erase", "reset", "note"]) $(id).disabled = !on;
+  $("grade").hidden = !on || g.val.includes(0);
   $("undo").disabled = !on || !undo.length;
   $("redo").disabled = !on || !redo.length;
   $("note").ariaPressed = noteMode;
   $("note").textContent = noteMode ? "메모 켜짐" : "메모";
-  $("check").checked = g.check;
   $("info").textContent = `${DIFF_KO[g.diff]}, 단서 ${g.board.filter(Boolean).length}개`;
   drawTime();
   drawCover();
@@ -477,23 +457,18 @@ function change(fn) {
   say("");
   finish();
 }
-function put(p, d) {
-  g.val[p] = d; g.notes[p] = 0;
-  for (const q of PEERS[p]) g.notes[q] &= ~(1 << (d - 1));
-}
-function finish() {
-  if (!g.val.includes(0)) {
-    if (g.val.every((x, p) => x === g.solution[p])) {
-      g.done = true; sel = -1;
-      const best = load(BEST) || {}, old = best[g.diff];
-      let extra = "";
-      if (g.hints) extra = `힌트 ${g.hints}번 사용.`;
-      else if (!old || g.sec < old) { best[g.diff] = g.sec; store(BEST, best); extra = `${DIFF_KO[g.diff]} 최고 기록이에요!`; }
-      else extra = `${DIFF_KO[g.diff]} 최고 기록은 ${clock(old)}.`;
-      say(`다 풀었어요! ${clock(g.sec)} 걸렸어요. ${extra}`);
-    } else say("칸은 다 찼는데 틀린 숫자가 있어요. '틀린 숫자 바로 표시'를 켜면 보여요.", true);
-  }
-  save(); draw();
+function finish() { save(); draw(); }
+// Like turning to the answer page: only once the board is full, and without saying which cells are wrong.
+function gradeBoard() {
+  if (!playable() || g.val.includes(0)) return;
+  if (g.val.some((x, p) => x !== g.solution[p])) return say("틀린 숫자가 있어요. 다시 살펴보세요.", true);
+  g.done = true; sel = -1;
+  const best = load(BEST) || {}, old = best[g.diff];
+  const record = !old || g.sec < old;
+  if (record) { best[g.diff] = g.sec; store(BEST, best); }
+  say(`다 맞았어요! ${clock(g.sec)} 걸렸어요. ` +
+    (record ? `${DIFF_KO[g.diff]} 최고 기록이에요!` : `${DIFF_KO[g.diff]} 최고 기록은 ${clock(old)}.`));
+  finish();
 }
 function enter(d) {
   if (!playable()) return;
@@ -502,34 +477,18 @@ function enter(d) {
   if (noteMode) {
     if (g.val[sel]) return say("숫자를 지운 다음 메모해 주세요.");
     change(() => { g.notes[sel] ^= 1 << (d - 1); });
-  } else change(() => { if (g.val[sel] === d) g.val[sel] = 0; else put(sel, d); });
+  } else change(() => { if (g.val[sel] === d) g.val[sel] = 0; else g.val[sel] = d; });
 }
 function erase() {
   if (!playable() || sel < 0 || g.board[sel]) return;
-  change(() => { g.val[sel] = 0; g.notes[sel] = 0; });
+  // Notes stay under a written number, so erasing the number brings them back.
+  change(() => { if (g.val[sel]) g.val[sel] = 0; else g.notes[sel] = 0; });
 }
 function step(from, to) {
   if (!playable() || !from.length) return;
   to.push(snap());
   Object.assign(g, from.pop());
   say(""); finish();
-}
-// Hint: the selected cell if it still needs an answer, otherwise the cell easiest to solve next.
-function hint() {
-  if (!playable()) return;
-  let p = sel;
-  if (p < 0 || g.val[p] === g.solution[p]) {
-    const wrong = g.val.findIndex((x, q) => x && x !== g.solution[q]);
-    if (wrong >= 0) p = wrong;
-    else {
-      const t = new Grid(g.val);
-      p = t.nakedSingle() || t.hiddenSingle() ? t.val.findIndex((x, q) => x !== g.val[q]) : g.val.indexOf(0);
-    }
-  }
-  if (p < 0) return;
-  sel = p; g.hints++;
-  change(() => put(p, g.solution[p]));
-  if (!g.done) say(`${Math.floor(p / 9) + 1}행 ${p % 9 + 1}열은 ${g.solution[p]}이에요.`);
 }
 function setPaused(x) {
   if (!g || g.done || busy) return;
@@ -542,8 +501,7 @@ function start(diff, clues) {
   if (g) draw(); else drawCover();
   setTimeout(() => {
     const { board, solution } = generateGraded(diff, clues);
-    g = { diff, board, solution, val: board.slice(), notes: Array(81).fill(0), sec: 0, hints: 0, done: false,
-      check: $("check").checked, clues };
+    g = { diff, board, solution, val: board.slice(), notes: Array(81).fill(0), sec: 0, done: false, clues };
     busy = false; save(); draw();
   }, 50);  // let the cover paint first
 }
@@ -552,11 +510,9 @@ $("note").onclick = () => { noteMode = !noteMode; draw(); };
 $("undo").onclick = () => step(undo, redo);
 $("redo").onclick = () => step(redo, undo);
 $("erase").onclick = erase;
-$("hint").onclick = hint;
-$("fill").onclick = () => { if (playable()) change(() => { g.notes = new Grid(g.val).cand; }); };
+$("grade").onclick = gradeBoard;
 $("reset").onclick = () => { if (playable()) { change(() => { g.val = g.board.slice(); g.notes = Array(81).fill(0); });
   say("처음 상태로 돌렸어요. '취소'로 되돌릴 수 있어요."); } };
-$("check").onchange = () => { if (g) { g.check = $("check").checked; save(); draw(); } };
 $("time").onclick = () => setPaused(!paused);
 $("cbtn").onclick = () => setPaused(false);
 $("new").onclick = () => {
