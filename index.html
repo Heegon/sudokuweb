@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스도쿠 풀기</title>
+<meta name="claude:search" content="A Korean-language Sudoku game played in the browser. The player picks easy, medium or hard, fills a 9 by 9 board by touch or keyboard, and uses pencil notes, undo, hints and a timer. Purple and white board with a number pad. Also known as a number place puzzle.">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ebe4f8,#1c1a22);--card:light-dark(#fff,#262330);--ink:light-dark(#221f2e,#ece9f5);
+  --muted:light-dark(#665d7d,#aaa3bf);--line:light-dark(#d3cae4,#454054);--thick:light-dark(#5b4a86,#9084b5);
+  --accent:light-dark(#6a3fc4,#ab8ff5);--on:light-dark(#fff,#15121c);
+  --peer:light-dark(#f3eefc,#2f2a3e);--same:light-dark(#d8c8f7,#4b3d73);--sel:light-dark(#bfa5f0,#66509f);
+  --err:light-dark(#b3261e,#ff8f82);--errbg:light-dark(#fbdcd8,#552a2d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+main{max-width:500px;margin:auto;display:grid;gap:12px}
+header{display:flex;align-items:center;gap:12px}
+h1{font-size:24px;line-height:1.1;margin:0;flex:1}
+#info{font-size:15px;color:var(--muted)}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;
+  min-height:44px;padding:8px 12px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.primary,[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600}
+#time{font-variant-numeric:tabular-nums;font-weight:600;min-width:104px}
+#wrap{position:relative;container-type:inline-size}
+#board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:3px solid var(--thick);border-radius:8px;overflow:hidden;background:var(--card)}
+#board button{aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  font-size:6.4cqw;line-height:1;display:grid;place-items:center;background:var(--card);color:var(--accent);user-select:none;-webkit-user-select:none}
+#board button:nth-child(3n){border-right:2px solid var(--thick)}
+#board button:nth-child(9n){border-right:0}
+#board button:nth-child(n+19):nth-child(-n+27),#board button:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--thick)}
+#board button:nth-child(n+73){border-bottom:0}
+#board .given{color:var(--ink);font-weight:700}
+#board .peer{background:var(--peer)}#board .same{background:var(--same)}
+#board .bad{background:var(--errbg);color:var(--err)}
+#board .sel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--accent)}
+#board .bad.sel{background:var(--errbg)}
+#board button:focus-visible{outline:0}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;padding:4%;font-size:2.7cqw;color:var(--muted);font-weight:400}
+.notes i{font-style:normal;display:grid;place-items:center}
+.notes .hit{color:var(--accent);font-weight:800}
+#cover{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:var(--card);border:3px solid var(--thick);border-radius:8px;text-align:center;padding:20px}
+#cover p{margin:0}#cover strong{font-size:24px}
+#msg{min-height:24px;margin:0;font-size:15px;color:var(--muted)}
+#msg.err{color:var(--err)}
+#tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#tools button{padding:8px 2px;font-size:15px}
+#pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+#pad button{padding:6px 0;font-size:24px;line-height:1.1;font-weight:600;color:var(--accent)}
+#pad small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+#side{display:grid;gap:12px;align-content:start}
+.opts{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between}
+label{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+input[type=number]{font:inherit;width:72px;min-height:44px;padding:6px 10px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.keys{font-size:14px;color:var(--muted);margin:0;display:none}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);padding:22px;width:min(380px,calc(100vw - 32px))}
+dialog::backdrop{background:#0009}
+dialog h2{margin:0 0 12px;font-size:21px}
+dialog form{display:grid;gap:10px}
+dialog p{margin:0;color:var(--muted);font-size:15px}
+.pick{text-align:left;display:grid}.pick small{font-size:14px;color:var(--muted)}
+@media(min-width:760px){
+  main{max-width:min(960px,calc(100vh + 190px));grid-template-columns:minmax(0,1fr) 270px;column-gap:24px}
+  header{grid-column:1/-1}#msg{min-height:48px}
+  #pad{grid-template-columns:repeat(3,1fr);gap:8px}#pad button{min-height:62px;font-size:26px}
+  #tools{grid-template-columns:repeat(2,1fr)}#tools #note{grid-column:1/-1}
+}
+@media(min-width:760px) and (hover:hover){.keys{display:block}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div style="flex:1"><h1>스도쿠</h1><span id="info"></span></div>
+    <button id="time" aria-label="일시정지">0:00</button>
+    <button id="new" class="primary">새 게임</button>
+  </header>
+  <div id="wrap">
+    <div id="board" role="group" aria-label="스도쿠 판"></div>
+    <div id="cover" hidden><p><strong id="ctitle"></strong></p><p id="ctext"></p><button id="cbtn" class="primary"></button></div>
+  </div>
+  <div id="side">
+    <p id="msg" role="status"></p>
+    <div id="pad"></div>
+    <div id="tools">
+      <button id="note" aria-pressed="false">메모</button>
+      <button id="undo">취소</button>
+      <button id="redo">다시</button>
+      <button id="erase">지우기</button>
+      <button id="hint">힌트</button>
+    </div>
+    <div class="opts">
+      <label><input type="checkbox" id="check"> 틀린 숫자 바로 표시</label>
+      <button id="fill">메모 자동 채우기</button>
+      <button id="reset">처음부터</button>
+    </div>
+    <p class="keys">방향키로 이동, 1~9 입력, N 메모, Backspace 지우기, Ctrl+Z 취소</p>
+  </div>
+</main>
+<dialog id="dlg" aria-labelledby="dt">
+  <form method="dialog">
+    <h2 id="dt">새 게임</h2>
+    <p id="warn">지금 풀던 판은 사라져요.</p>
+    <button class="pick" value="easy"><b>쉬움</b><small>싱글 기법만으로 풀려요</small></button>
+    <button class="pick" value="medium"><b>보통</b><small>후보 지우기 기법이 필요해요</small></button>
+    <button class="pick" value="hard"><b>어려움</b><small>추측(가정)이 필요해요</small></button>
+    <label>쉬움 단서 개수 <input type="number" id="clues" value="30" min="20" max="60" inputmode="numeric"></label>
+    <button value="">닫기</button>
+  </form>
+</dialog>
+<script>
+// ===== Sudoku engine: generation, uniqueness check, technique-based grading =====
+// Port of sudoku_solver.py + sudoku_grader.py.
+// Level 1 (easy)   : Naked Single + Hidden Single only
+// Level 2 (medium) : also Pointing/Claiming, Naked Pair/Triple, Hidden Pair, X-Wing
+// Level 3 (hard)   : techniques get stuck -> trial and error needed
+
+const ALL = 0x1FF;
+const LEVEL_OF = { easy: 1, medium: 2, hard: 3 };
+
+const ROWS = [], COLS = [], BOXES = [];
+for (let i = 0; i < 9; i++) {
+  ROWS.push([]); COLS.push([]); BOXES.push([]);
+  for (let j = 0; j < 9; j++) {
+    ROWS[i].push(i * 9 + j);
+    COLS[i].push(j * 9 + i);
+    const br = Math.floor(i / 3) * 3, bc = (i % 3) * 3;
+    BOXES[i].push((br + Math.floor(j / 3)) * 9 + bc + (j % 3));
+  }
+}
+const UNITS = ROWS.concat(COLS, BOXES);
+const PEERS = [];
+for (let p = 0; p < 81; p++) {
+  const s = new Set();
+  for (const u of UNITS) if (u.includes(p)) u.forEach(q => { if (q !== p) s.add(q); });
+  PEERS.push([...s]);
+}
+const boxOf = p => Math.floor(p / 27) * 3 + Math.floor((p % 9) / 3);
+
+function popcount(x) { let n = 0; while (x) { x &= x - 1; n++; } return n; }
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ---------- full solution (randomised backtracking with bitmasks) ----------
+function generateFullSolution() {
+  const board = new Array(81).fill(0);
+  const row = new Array(9).fill(0), col = new Array(9).fill(0), box = new Array(9).fill(0);
+  function bt(pos) {
+    if (pos === 81) return true;
+    const r = Math.floor(pos / 9), c = pos % 9, b = boxOf(pos);
+    const used = row[r] | col[c] | box[b];
+    for (const d of shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9])) {
+      const bit = 1 << (d - 1);
+      if (used & bit) continue;
+      board[pos] = d; row[r] |= bit; col[c] |= bit; box[b] |= bit;
+      if (bt(pos + 1)) return true;
+      board[pos] = 0; row[r] &= ~bit; col[c] &= ~bit; box[b] &= ~bit;
+    }
+    return false;
+  }
+  bt(0);
+  return board;
+}
+
+// ---------- count solutions up to `limit` (MRV backtracking) ----------
+function countSolutions(input, limit) {
+  const board = input.slice();
+  const row = new Array(9).fill(0), col = new Array(9).fill(0), box = new Array(9).fill(0);
+  for (let p = 0; p < 81; p++) if (board[p]) {
+    const bit = 1 << (board[p] - 1);
+    row[Math.floor(p / 9)] |= bit; col[p % 9] |= bit; box[boxOf(p)] |= bit;
+  }
+  let count = 0;
+  function solve() {
+    if (count >= limit) return;
+    let best = -1, bestCnt = 10, bestAvail = 0;
+    for (let p = 0; p < 81; p++) {
+      if (board[p]) continue;
+      const avail = ~(row[Math.floor(p / 9)] | col[p % 9] | box[boxOf(p)]) & ALL;
+      const cnt = popcount(avail);
+      if (cnt === 0) return;
+      if (cnt < bestCnt) { best = p; bestCnt = cnt; bestAvail = avail; if (cnt === 1) break; }
+    }
+    if (best === -1) { count++; return; }
+    const r = Math.floor(best / 9), c = best % 9, b = boxOf(best);
+    for (let d = 1; d <= 9; d++) {
+      const bit = 1 << (d - 1);
+      if (!(bestAvail & bit)) continue;
+      board[best] = d; row[r] |= bit; col[c] |= bit; box[b] |= bit;
+      solve();
+      board[best] = 0; row[r] &= ~bit; col[c] &= ~bit; box[b] &= ~bit;
+      if (count >= limit) return;
+    }
+  }
+  solve();
+  return count;
+}
+
+// ---------- human-style solver ----------
+class Grid {
+  constructor(board) {
+    this.val = board.slice();
+    this.cand = new Array(81).fill(0);
+    for (let p = 0; p < 81; p++) if (!this.val[p]) {
+      let used = 0;
+      for (const q of PEERS[p]) if (this.val[q]) used |= 1 << (this.val[q] - 1);
+      this.cand[p] = ALL & ~used;
+    }
+  }
+  place(p, d) {
+    this.val[p] = d; this.cand[p] = 0;
+    const bit = 1 << (d - 1);
+    for (const q of PEERS[p]) this.cand[q] &= ~bit;
+  }
+  solved() { return !this.val.includes(0); }
+  broken() { for (let p = 0; p < 81; p++) if (!this.val[p] && !this.cand[p]) return true; return false; }
+  remove(cells, mask) {
+    let changed = false;
+    for (const p of cells) if (this.cand[p] & mask) { this.cand[p] &= ~mask; changed = true; }
+    return changed;
+  }
+
+  // Level 1
+  nakedSingle() {
+    for (let p = 0; p < 81; p++) {
+      const c = this.cand[p];
+      if (c && !(c & (c - 1))) { this.place(p, 32 - Math.clz32(c)); return true; }
+    }
+    return false;
+  }
+  hiddenSingle() {
+    for (const u of UNITS) for (let d = 0; d < 9; d++) {
+      const bit = 1 << d;
+      let spot = -1, n = 0;
+      for (const p of u) if (this.cand[p] & bit) { spot = p; n++; }
+      if (n === 1) { this.place(spot, d + 1); return true; }
+    }
+    return false;
+  }
+
+  // Level 2
+  pointingClaiming() {
+    for (const box of BOXES) for (let d = 0; d < 9; d++) {
+      const bit = 1 << d;
+      const spots = box.filter(p => this.cand[p] & bit);
+      if (spots.length < 2) continue;
+      const rows = new Set(spots.map(p => Math.floor(p / 9)));
+      const cols = new Set(spots.map(p => p % 9));
+      if (rows.size === 1 && this.remove(ROWS[[...rows][0]].filter(p => !box.includes(p)), bit)) return true;
+      if (cols.size === 1 && this.remove(COLS[[...cols][0]].filter(p => !box.includes(p)), bit)) return true;
+    }
+    for (const line of ROWS.concat(COLS)) for (let d = 0; d < 9; d++) {
+      const bit = 1 << d;
+      const spots = line.filter(p => this.cand[p] & bit);
+      if (spots.length < 2) continue;
+      const boxes = new Set(spots.map(boxOf));
+      if (boxes.size === 1 && this.remove(BOXES[[...boxes][0]].filter(p => !line.includes(p)), bit)) return true;
+    }
+    return false;
+  }
+  nakedSubset() {
+    for (const size of [2, 3]) for (const u of UNITS) {
+      const empty = u.filter(p => this.cand[p] && popcount(this.cand[p]) <= size);
+      for (const group of combinations(empty, size)) {
+        let mask = 0;
+        for (const p of group) mask |= this.cand[p];
+        if (popcount(mask) !== size) continue;
+        const others = u.filter(p => !group.includes(p) && this.cand[p]);
+        if (this.remove(others, mask)) return true;
+      }
+    }
+    return false;
+  }
+  hiddenPair() {
+    for (const u of UNITS) {
+      const where = new Map();
+      for (let d = 0; d < 9; d++) {
+        const spots = u.filter(p => this.cand[p] & (1 << d));
+        if (spots.length === 2) {
+          const key = spots.join(",");
+          if (!where.has(key)) where.set(key, { spots, ds: [] });
+          where.get(key).ds.push(d);
+        }
+      }
+      for (const { spots, ds } of where.values()) {
+        if (ds.length !== 2) continue;
+        const keep = (1 << ds[0]) | (1 << ds[1]);
+        let changed = false;
+        for (const p of spots) if (this.cand[p] & ~keep) { this.cand[p] &= keep; changed = true; }
+        if (changed) return true;
+      }
+    }
+    return false;
+  }
+  xWing() {
+    for (const [lines, cross] of [[ROWS, COLS], [COLS, ROWS]]) for (let d = 0; d < 9; d++) {
+      const bit = 1 << d;
+      const pos = [];
+      lines.forEach((line, i) => {
+        const idx = [];
+        line.forEach((p, k) => { if (this.cand[p] & bit) idx.push(k); });
+        if (idx.length === 2) pos.push([i, idx]);
+      });
+      for (const [[i1, a], [i2, b]] of combinations(pos, 2)) {
+        if (a[0] !== b[0] || a[1] !== b[1]) continue;
+        const others = [];
+        for (const k of a) for (let j = 0; j < 9; j++) if (j !== i1 && j !== i2) others.push(cross[k][j]);
+        if (this.remove(others, bit)) return true;
+      }
+    }
+    return false;
+  }
+}
+
+function combinations(arr, k) {
+  const out = [];
+  (function rec(start, combo) {
+    if (combo.length === k) { out.push(combo.slice()); return; }
+    for (let i = start; i < arr.length; i++) { combo.push(arr[i]); rec(i + 1, combo); combo.pop(); }
+  })(0, []);
+  return out;
+}
+
+const LEVEL1 = ["nakedSingle", "hiddenSingle"];
+const LEVEL2 = ["pointingClaiming", "nakedSubset", "hiddenPair", "xWing"];
+
+// Returns 1 or 2 (solved with techniques up to that level) or 3 (stuck).
+function grade(board, maxLevel = 2) {
+  const g = new Grid(board);
+  let level = 1;
+  while (!g.solved()) {
+    if (g.broken()) return 3;
+    if (LEVEL1.some(t => g[t]())) continue;
+    if (maxLevel >= 2 && LEVEL2.some(t => g[t]())) { level = 2; continue; }
+    return 3;
+  }
+  return level;
+}
+
+// Remove clues in random order while ok(board) stays true; stop at `floor` clues.
+function dig(solution, ok, floor = 0) {
+  const board = solution.slice();
+  let clues = 81;
+  for (const p of shuffle([...Array(81).keys()])) {
+    if (clues <= floor) break;
+    const backup = board[p];
+    board[p] = 0;
+    if (ok(board)) clues--;
+    else board[p] = backup;
+  }
+  return board;
+}
+
+// Returns { board, solution } whose technique level matches the difficulty.
+// easyClues: for easy puzzles, keep this many clues (0 = as few as possible).
+function generateGraded(diff, easyClues = 0) {
+  const target = LEVEL_OF[diff];
+  let last = null;
+  for (let tries = 0; tries < 200; tries++) {
+    const solution = generateFullSolution();
+    let board;
+    if (target === 1) {
+      board = dig(solution, b => grade(b, 1) === 1, easyClues);  // logic-solvable implies unique
+      return { board, solution };
+    } else if (target === 2) {
+      board = dig(solution, b => grade(b, 2) <= 2);
+    } else {
+      board = dig(solution, b => countSolutions(b, 2) === 1);
+    }
+    last = { board, solution };
+    if (grade(board) === target) return last;
+  }
+  return last;
+}
+
+if (typeof module !== "undefined") {
+  module.exports = { generateGraded, grade, countSolutions, Grid, LEVEL1, LEVEL2 };
+}
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const DIFF_KO = { easy: "쉬움", medium: "보통", hard: "어려움" };
+const KEY = "sudoku-play-v1", BEST = "sudoku-play-best-v1";
+const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* play on without saving */ } };
+
+// notes[p] is a bitmask of pencilled digits. `sec` is time played, in seconds.
+let g = null, sel = -1, noteMode = false, paused = false, busy = false;
+let undo = [], redo = [];
+
+const cells = [...Array(81).keys()].map(p => {
+  const b = document.createElement("button");
+  b.tabIndex = -1;
+  b.onclick = () => { sel = p; draw(); };
+  $("board").append(b);
+  return b;
+});
+const pads = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => {
+  const b = document.createElement("button");
+  b.innerHTML = `${d}<small></small>`;
+  b.onclick = () => enter(d);
+  $("pad").append(b);
+  return b;
+});
+
+const say = (t, err) => { $("msg").textContent = t; $("msg").className = err ? "err" : ""; };
+const clock = s => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
+const playable = () => g && !g.done && !paused && !busy;
+const save = () => { if (g) store(KEY, g); };
+const snap = () => ({ val: g.val.slice(), notes: g.notes.slice() });
+const conflict = p => g.val[p] && PEERS[p].some(q => g.val[q] === g.val[p]);
+
+function draw() {
+  if (!g) return;
+  const v = sel >= 0 ? g.val[sel] : 0;
+  cells.forEach((b, p) => {
+    const x = g.val[p], given = !!g.board[p];
+    const bad = conflict(p) || (g.check && x && x !== g.solution[p]);
+    b.className = [given && "given", sel >= 0 && PEERS[sel].includes(p) && "peer", v && x === v && "same",
+      bad && "bad", p === sel && "sel"].filter(Boolean).join(" ");
+    if (x) b.textContent = x;
+    else if (g.notes[p]) b.innerHTML = `<span class="notes">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d =>
+      `<i class="${d === v ? "hit" : ""}">${g.notes[p] >> (d - 1) & 1 ? d : ""}</i>`).join("")}</span>`;
+    else b.textContent = "";
+    b.ariaLabel = `${Math.floor(p / 9) + 1}행 ${p % 9 + 1}열, ${x || "빈칸"}${given ? ", 문제 숫자" : ""}${bad ? ", 확인 필요" : ""}`;
+  });
+  const on = playable();
+  pads.forEach((b, i) => {
+    const left = Math.max(0, 9 - g.val.filter(x => x === i + 1).length);
+    b.lastChild.textContent = left;
+    b.ariaLabel = `${i + 1}, ${left}개 남음`;
+    b.disabled = !on || (!left && !(sel >= 0 && g.val[sel] === i + 1));
+  });
+  for (const id of ["erase", "hint", "fill", "reset", "note"]) $(id).disabled = !on;
+  $("undo").disabled = !on || !undo.length;
+  $("redo").disabled = !on || !redo.length;
+  $("note").ariaPressed = noteMode;
+  $("note").textContent = noteMode ? "메모 켜짐" : "메모";
+  $("check").checked = g.check;
+  $("info").textContent = `${DIFF_KO[g.diff]}, 단서 ${g.board.filter(Boolean).length}개`;
+  drawTime();
+  drawCover();
+}
+function drawTime() {
+  $("time").textContent = (paused ? "▶ " : "❚❚ ") + clock(g.sec);
+  $("time").ariaLabel = paused ? "이어서 하기" : "일시정지";
+  $("time").disabled = g.done || busy;
+}
+function drawCover() {
+  $("cover").hidden = !(busy || paused);
+  $("cbtn").hidden = busy;
+  $("ctitle").textContent = busy ? "문제 만드는 중" : "일시정지";
+  $("ctext").textContent = busy ? "잠시만 기다려 주세요." : "시간이 멈춰 있어요.";
+  $("cbtn").textContent = "이어서 하기";
+}
+
+// Apply fn to the board as one undoable step.
+function change(fn) {
+  const before = snap();
+  fn();
+  if (before.val.join() === g.val.join() && before.notes.join() === g.notes.join()) return;
+  undo.push(before); redo = [];
+  say("");
+  finish();
+}
+function put(p, d) {
+  g.val[p] = d; g.notes[p] = 0;
+  for (const q of PEERS[p]) g.notes[q] &= ~(1 << (d - 1));
+}
+function finish() {
+  if (!g.val.includes(0)) {
+    if (g.val.every((x, p) => x === g.solution[p])) {
+      g.done = true; sel = -1;
+      const best = load(BEST) || {}, old = best[g.diff];
+      let extra = "";
+      if (g.hints) extra = `힌트 ${g.hints}번 사용.`;
+      else if (!old || g.sec < old) { best[g.diff] = g.sec; store(BEST, best); extra = `${DIFF_KO[g.diff]} 최고 기록이에요!`; }
+      else extra = `${DIFF_KO[g.diff]} 최고 기록은 ${clock(old)}.`;
+      say(`다 풀었어요! ${clock(g.sec)} 걸렸어요. ${extra}`);
+    } else say("칸은 다 찼는데 틀린 숫자가 있어요. '틀린 숫자 바로 표시'를 켜면 보여요.", true);
+  }
+  save(); draw();
+}
+function enter(d) {
+  if (!playable()) return;
+  if (sel < 0) return say("먼저 칸을 골라 주세요.");
+  if (g.board[sel]) return say("문제에 있는 숫자는 바꿀 수 없어요.");
+  if (noteMode) {
+    if (g.val[sel]) return say("숫자를 지운 다음 메모해 주세요.");
+    change(() => { g.notes[sel] ^= 1 << (d - 1); });
+  } else change(() => { if (g.val[sel] === d) g.val[sel] = 0; else put(sel, d); });
+}
+function erase() {
+  if (!playable() || sel < 0 || g.board[sel]) return;
+  change(() => { g.val[sel] = 0; g.notes[sel] = 0; });
+}
+function step(from, to) {
+  if (!playable() || !from.length) return;
+  to.push(snap());
+  Object.assign(g, from.pop());
+  say(""); finish();
+}
+// Hint: the selected cell if it still needs an answer, otherwise the cell easiest to solve next.
+function hint() {
+  if (!playable()) return;
+  let p = sel;
+  if (p < 0 || g.val[p] === g.solution[p]) {
+    const wrong = g.val.findIndex((x, q) => x && x !== g.solution[q]);
+    if (wrong >= 0) p = wrong;
+    else {
+      const t = new Grid(g.val);
+      p = t.nakedSingle() || t.hiddenSingle() ? t.val.findIndex((x, q) => x !== g.val[q]) : g.val.indexOf(0);
+    }
+  }
+  if (p < 0) return;
+  sel = p; g.hints++;
+  change(() => put(p, g.solution[p]));
+  if (!g.done) say(`${Math.floor(p / 9) + 1}행 ${p % 9 + 1}열은 ${g.solution[p]}이에요.`);
+}
+function setPaused(x) {
+  if (!g || g.done || busy) return;
+  paused = x; save(); draw();
+}
+
+function start(diff, clues) {
+  busy = true; paused = false; sel = -1; undo = []; redo = [];
+  say("");
+  if (g) draw(); else drawCover();
+  setTimeout(() => {
+    const { board, solution } = generateGraded(diff, clues);
+    g = { diff, board, solution, val: board.slice(), notes: Array(81).fill(0), sec: 0, hints: 0, done: false,
+      check: $("check").checked, clues };
+    busy = false; save(); draw();
+  }, 50);  // let the cover paint first
+}
+
+$("note").onclick = () => { noteMode = !noteMode; draw(); };
+$("undo").onclick = () => step(undo, redo);
+$("redo").onclick = () => step(redo, undo);
+$("erase").onclick = erase;
+$("hint").onclick = hint;
+$("fill").onclick = () => { if (playable()) change(() => { g.notes = new Grid(g.val).cand; }); };
+$("reset").onclick = () => { if (playable()) { change(() => { g.val = g.board.slice(); g.notes = Array(81).fill(0); });
+  say("처음 상태로 돌렸어요. '취소'로 되돌릴 수 있어요."); } };
+$("check").onchange = () => { if (g) { g.check = $("check").checked; save(); draw(); } };
+$("time").onclick = () => setPaused(!paused);
+$("cbtn").onclick = () => setPaused(false);
+$("new").onclick = () => {
+  if (busy) return;
+  $("warn").hidden = !g || g.done || g.val.join() === g.board.join();
+  $("dlg").returnValue = "";
+  $("dlg").showModal();
+};
+$("dlg").onclose = () => {
+  const d = $("dlg").returnValue;
+  if (d) start(d, Math.min(60, Math.max(20, parseInt($("clues").value, 10) || 30)));
+};
+// Enter in the clue field would otherwise press the first button.
+$("clues").onkeydown = e => { if (e.key === "Enter") e.preventDefault(); };
+
+document.addEventListener("keydown", e => {
+  if ($("dlg").open || !playable()) return;
+  const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+  if (mod) {
+    if (k === "z") { e.preventDefault(); e.shiftKey ? step(redo, undo) : step(undo, redo); }
+    if (k === "y") { e.preventDefault(); step(redo, undo); }
+    return;
+  }
+  if (e.altKey) return;
+  const digit = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
+  if (digit) return enter(+digit[1]);
+  if (e.code === "KeyN") return $("note").click();  // by position, so it works in Korean input mode
+  if (k === "backspace" || k === "delete" || k === "0") { e.preventDefault(); return erase(); }
+  const move = { arrowup: [-1, 0], arrowdown: [1, 0], arrowleft: [0, -1], arrowright: [0, 1] }[k];
+  if (move) {
+    e.preventDefault();
+    if (sel < 0) sel = 40;
+    else sel = (Math.floor(sel / 9) + move[0] + 9) % 9 * 9 + (sel % 9 + move[1] + 9) % 9;
+    cells[sel].focus({ preventScroll: true });
+    draw();
+  }
+});
+setInterval(() => {
+  if (!playable() || document.hidden || $("dlg").open) return;
+  g.sec++; drawTime();
+  if (g.sec % 5 === 0) save();
+}, 1000);
+document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+
+function boot(d) {
+  const s = d?.g || load(KEY);
+  if (s?.board?.length === 81 && s.solution?.length === 81 && s.val?.length === 81 && s.notes?.length === 81) {
+    g = s; sel = d?.sel ?? -1; noteMode = !!d?.noteMode; paused = !!d?.paused; undo = d?.undo || []; redo = d?.redo || [];
+    $("clues").value = g.clues || 30;
+    if (g.done) say("다 푼 판이에요. 새 게임을 시작해 보세요.");
+    draw();
+  } else start("medium", 30);
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ g, sel, noteMode, paused, undo, redo }));
+hot?.ready ? hot.ready(boot) : boot(hot?.data);
+}
+</script>
+</body>
+</html>
