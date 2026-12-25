@@ -4,101 +4,80 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>스도쿠 풀기</title>
-<meta name="claude:search" content="A Korean-language Sudoku game played in the browser. The player picks easy, medium or hard, fills a 9 by 9 board by touch or keyboard, and writes pencil notes, erases and undoes, much like on paper, with no hints or automatic checking until the board is full. There is a timer. Purple and white board with a number pad. Also known as a number place puzzle.">
+<meta name="claude:search" content="A Korean-language Sudoku puzzle solved in the browser as if on a printed sheet. The player picks easy, medium or hard, writes numbers and small pencil notes, and erases them. It looks like white paper with printed black digits and handwritten pencil digits, and gives no hints, checking or timer. Also known as a number place puzzle.">
 <style>
-:root{color-scheme:light dark;
-  --bg:light-dark(#ebe4f8,#1c1a22);--card:light-dark(#fff,#262330);--ink:light-dark(#221f2e,#ece9f5);
-  --muted:light-dark(#665d7d,#aaa3bf);--line:light-dark(#d3cae4,#454054);--thick:light-dark(#5b4a86,#9084b5);
-  --accent:light-dark(#6a3fc4,#ab8ff5);--on:light-dark(#fff,#15121c);
-  --sel:light-dark(#bfa5f0,#66509f);
-  --err:light-dark(#b3261e,#ff8f82)}
+/* Handwritten digits 1-9 only, from the Gaegu font (SIL Open Font License) */
+@font-face{font-family:Pencil;font-weight:700;src:url(data:font/woff2;base64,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) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#dedbe3,#1c1a22);--fg:light-dark(#221f2e,#ece9f5);
+  --paper:#fff;--ink:#1e1b2b;--soft:#625b75;--pencil:#4b4b57;--peer:#f3f1f7;--sel:#d5cfe2;--key:light-dark(#fff,#2b2833);--edge:light-dark(#bdb7c8,#4a4556)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);padding:16px;
+body{margin:0;background:var(--bg);color:var(--fg);padding:16px 12px;
   font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
-main{max-width:500px;margin:auto;display:grid;gap:12px}
-header{display:flex;align-items:center;gap:12px}
-h1{font-size:24px;line-height:1.1;margin:0;flex:1}
-#info{font-size:15px;color:var(--muted)}
-button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;
-  min-height:44px;padding:8px 12px;cursor:pointer;touch-action:manipulation}
+main{max-width:520px;margin:auto;display:grid;gap:14px}
+.sheet{background:var(--paper);color:var(--ink);padding:16px 14px 20px;border-radius:3px;box-shadow:0 1px 3px #0003,0 8px 24px #0002;container-type:inline-size}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+h1{font-size:20px;line-height:1.2;margin:0}
+#info{font-size:15px;color:var(--soft)}
+button{font:inherit;color:inherit;background:var(--key);border:1px solid var(--edge);border-radius:8px;
+  min-height:48px;padding:8px;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.4;cursor:default}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.primary,[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600}
-#time{font-variant-numeric:tabular-nums;font-weight:600;min-width:104px}
-#wrap{position:relative;container-type:inline-size}
-#board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:3px solid var(--thick);border-radius:8px;overflow:hidden;background:var(--card)}
-#board button{aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
-  font-size:6.4cqw;line-height:1;display:grid;place-items:center;background:var(--card);color:var(--accent);user-select:none;-webkit-user-select:none}
-#board button:nth-child(3n){border-right:2px solid var(--thick)}
+:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:3px solid var(--ink)}
+#board button{aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:0;border-right:1px solid #8d889a;border-bottom:1px solid #8d889a;
+  line-height:1;display:grid;place-items:center;background:none;color:var(--pencil);font:700 9cqw/1 Pencil,cursive;user-select:none;-webkit-user-select:none}
+#board button:nth-child(3n){border-right:2px solid var(--ink)}
 #board button:nth-child(9n){border-right:0}
-#board button:nth-child(n+19):nth-child(-n+27),#board button:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--thick)}
+#board button:nth-child(n+19):nth-child(-n+27),#board button:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--ink)}
 #board button:nth-child(n+73){border-bottom:0}
-#board .given{color:var(--ink);font-weight:700}
-#board .sel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--accent)}
+#board .given{color:var(--ink);font:700 6.4cqw/1 Helvetica,Arial,sans-serif;cursor:default}
+#board .peer{background:var(--peer)}#board .sel{background:var(--sel)}
 #board button:focus-visible{outline:0}
-.notes{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;padding:4%;font-size:2.7cqw;color:var(--muted);font-weight:400}
-.notes i{font-style:normal;display:grid;place-items:center}
-#cover{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:var(--card);border:3px solid var(--thick);border-radius:8px;text-align:center;padding:20px}
-#cover p{margin:0}#cover strong{font-size:24px}
-#msg{min-height:24px;margin:0;font-size:15px;color:var(--muted)}
-#msg.err{color:var(--err)}
-#tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-#tools button{padding:8px 0;font-size:clamp(13px,3.7vw,15px);white-space:nowrap}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:100%;height:100%;padding:3%;font-size:3.7cqw}
+.notes i{font-style:normal;display:grid;place-items:center;line-height:.8}
+#side{display:grid;gap:8px;align-content:start}
 #pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
-#pad button{padding:6px 0;font-size:24px;line-height:1.1;font-weight:600;color:var(--accent)}
-#side{display:grid;gap:12px;align-content:start}
-label{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
-input[type=number]{font:inherit;width:72px;min-height:44px;padding:6px 10px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
-.keys{font-size:14px;color:var(--muted);margin:0;display:none}
-dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);padding:22px;width:min(380px,calc(100vw - 32px))}
+#pad button{padding:0;font:700 30px/1 Pencil,cursive}
+#tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+dialog{border:0;border-radius:10px;background:var(--bg);color:var(--fg);padding:20px;width:min(340px,calc(100vw - 32px))}
 dialog::backdrop{background:#0009}
-dialog h2{margin:0 0 12px;font-size:21px}
+dialog h2{margin:0 0 4px;font-size:20px}
 dialog form{display:grid;gap:10px}
-dialog p{margin:0;color:var(--muted);font-size:15px}
-.pick{text-align:left;display:grid}.pick small{font-size:14px;color:var(--muted)}
+dialog p{margin:0;font-size:15px}
+label{display:flex;align-items:center;gap:8px}
+input{font:inherit;width:72px;min-height:44px;padding:6px 10px;color:var(--fg);background:var(--key);border:1px solid var(--edge);border-radius:8px}
 @media(min-width:760px){
-  main{max-width:min(960px,calc(100vh + 190px));grid-template-columns:minmax(0,1fr) 270px;column-gap:24px}
-  header{grid-column:1/-1}#msg{min-height:48px}
-  #pad{grid-template-columns:repeat(3,1fr);gap:8px}#pad button{min-height:62px;font-size:26px}
-  #tools{grid-template-columns:repeat(2,1fr)}#tools #note{grid-column:1/-1}
+  main{max-width:min(900px,calc(100vh + 130px));grid-template-columns:minmax(0,1fr) 210px;gap:24px}
+  .sheet{padding:24px 28px 32px}
+  #pad{grid-template-columns:repeat(3,1fr);gap:8px}#pad button{min-height:62px}
+  #tools{grid-template-columns:1fr}
 }
-@media(min-width:760px) and (hover:hover){.keys{display:block}}
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <div style="flex:1"><h1>스도쿠</h1><span id="info"></span></div>
-    <button id="time" aria-label="일시정지">0:00</button>
-    <button id="new" class="primary">새 게임</button>
-  </header>
-  <div id="wrap">
+  <section class="sheet">
+    <header><h1>스도쿠</h1><span id="info" role="status">문제 만드는 중</span></header>
     <div id="board" role="group" aria-label="스도쿠 판"></div>
-    <div id="cover" hidden><p><strong id="ctitle"></strong></p><p id="ctext"></p><button id="cbtn" class="primary"></button></div>
-  </div>
+  </section>
   <div id="side">
-    <p id="msg" role="status"></p>
     <div id="pad"></div>
     <div id="tools">
-      <button id="note" aria-pressed="false">메모</button>
-      <button id="undo">취소</button>
-      <button id="redo">다시</button>
-      <button id="erase">지우기</button>
-      <button id="reset">처음부터</button>
+      <button id="note" aria-pressed="false">작게 쓰기</button>
+      <button id="erase">지우개</button>
+      <button id="new">새 문제</button>
     </div>
-    <button id="grade" class="primary" hidden>정답 맞춰 보기</button>
-    <p class="keys">방향키로 이동, 1~9 입력, N 메모, Backspace 지우기, Ctrl+Z 취소</p>
   </div>
 </main>
 <dialog id="dlg" aria-labelledby="dt">
   <form method="dialog">
-    <h2 id="dt">새 게임</h2>
-    <p id="warn">지금 풀던 판은 사라져요.</p>
-    <button class="pick" value="easy"><b>쉬움</b><small>싱글 기법만으로 풀려요</small></button>
-    <button class="pick" value="medium"><b>보통</b><small>후보 지우기 기법이 필요해요</small></button>
-    <button class="pick" value="hard"><b>어려움</b><small>추측(가정)이 필요해요</small></button>
+    <h2 id="dt">새 문제</h2>
+    <p id="warn">지금 풀던 문제는 사라져요.</p>
+    <button value="easy">쉬움</button>
+    <button value="medium">보통</button>
+    <button value="hard">어려움</button>
     <label>쉬움 단서 개수 <input type="number" id="clues" value="30" min="20" max="60" inputmode="numeric"></label>
     <button value="">닫기</button>
   </form>
@@ -380,15 +359,17 @@ if (typeof module !== "undefined") {
 </script>
 <script>
 {
+// Works like the printed sheet: write, pencil small notes, erase. No checking, hints or timer.
 const $ = id => document.getElementById(id);
 const DIFF_KO = { easy: "쉬움", medium: "보통", hard: "어려움" };
-const KEY = "sudoku-play-v1", BEST = "sudoku-play-best-v1";
-const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* play on without saving */ } };
+const KEY = "sudoku-play-v1";
+const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-// notes[p] is a bitmask of pencilled digits. `sec` is time played, in seconds.
-let g = null, sel = -1, noteMode = false, paused = false, busy = false;
-let undo = [], redo = [];
+// g = { diff, clues, board, solution, val, notes }; notes[p] is a bitmask of small digits.
+let g = null, sel = -1, small = false;
+
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch { /* play on without saving */ } };
 
 const cells = [...Array(81).keys()].map(p => {
   const b = document.createElement("button");
@@ -397,127 +378,53 @@ const cells = [...Array(81).keys()].map(p => {
   $("board").append(b);
   return b;
 });
-const pads = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => {
+for (const d of DIGITS) {
   const b = document.createElement("button");
   b.textContent = d;
-  b.onclick = () => enter(d);
+  b.onclick = () => write(d);
   $("pad").append(b);
-  return b;
-});
-
-const say = (t, err) => { $("msg").textContent = t; $("msg").className = err ? "err" : ""; };
-const clock = s => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, "0");
-  return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
-const playable = () => g && !g.done && !paused && !busy;
-const save = () => { if (g) store(KEY, g); };
-const snap = () => ({ val: g.val.slice(), notes: g.notes.slice() });
+}
 
 function draw() {
   if (!g) return;
   cells.forEach((b, p) => {
     const x = g.val[p], given = !!g.board[p];
-    b.className = [given && "given", p === sel && "sel"].filter(Boolean).join(" ");
+    b.className = [given && "given", sel >= 0 && PEERS[sel].includes(p) && "peer", p === sel && "sel"].filter(Boolean).join(" ");
     if (x) b.textContent = x;
-    else if (g.notes[p]) b.innerHTML = `<span class="notes">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d =>
+    else if (g.notes[p]) b.innerHTML = `<span class="notes">${DIGITS.map(d =>
       `<i>${g.notes[p] >> (d - 1) & 1 ? d : ""}</i>`).join("")}</span>`;
     else b.textContent = "";
     b.ariaLabel = `${Math.floor(p / 9) + 1}행 ${p % 9 + 1}열, ${x || "빈칸"}${given ? ", 문제 숫자" : ""}`;
   });
-  const on = playable();
-  for (const b of pads) b.disabled = !on;
-  for (const id of ["erase", "reset", "note"]) $(id).disabled = !on;
-  $("grade").hidden = !on || g.val.includes(0);
-  $("undo").disabled = !on || !undo.length;
-  $("redo").disabled = !on || !redo.length;
-  $("note").ariaPressed = noteMode;
-  $("note").textContent = noteMode ? "메모 켜짐" : "메모";
-  $("info").textContent = `${DIFF_KO[g.diff]}, 단서 ${g.board.filter(Boolean).length}개`;
-  drawTime();
-  drawCover();
-}
-function drawTime() {
-  $("time").textContent = (paused ? "▶ " : "❚❚ ") + clock(g.sec);
-  $("time").ariaLabel = paused ? "이어서 하기" : "일시정지";
-  $("time").disabled = g.done || busy;
-}
-function drawCover() {
-  $("cover").hidden = !(busy || paused);
-  $("cbtn").hidden = busy;
-  $("ctitle").textContent = busy ? "문제 만드는 중" : "일시정지";
-  $("ctext").textContent = busy ? "잠시만 기다려 주세요." : "시간이 멈춰 있어요.";
-  $("cbtn").textContent = "이어서 하기";
+  $("note").ariaPressed = small;
+  $("info").textContent = `${DIFF_KO[g.diff]} · 단서 ${g.board.filter(Boolean).length}개`;
 }
 
-// Apply fn to the board as one undoable step.
-function change(fn) {
-  const before = snap();
-  fn();
-  if (before.val.join() === g.val.join() && before.notes.join() === g.notes.join()) return;
-  undo.push(before); redo = [];
-  say("");
-  finish();
+const writable = () => g && sel >= 0 && !g.board[sel];
+function write(d) {
+  if (!writable()) return;
+  if (!small) g.val[sel] = d;
+  else if (!g.val[sel]) g.notes[sel] ^= 1 << (d - 1);
+  save(); draw();
 }
-function finish() { save(); draw(); }
-// Like turning to the answer page: only once the board is full, and without saying which cells are wrong.
-function gradeBoard() {
-  if (!playable() || g.val.includes(0)) return;
-  if (g.val.some((x, p) => x !== g.solution[p])) return say("틀린 숫자가 있어요. 다시 살펴보세요.", true);
-  g.done = true; sel = -1;
-  const best = load(BEST) || {}, old = best[g.diff];
-  const record = !old || g.sec < old;
-  if (record) { best[g.diff] = g.sec; store(BEST, best); }
-  say(`다 맞았어요! ${clock(g.sec)} 걸렸어요. ` +
-    (record ? `${DIFF_KO[g.diff]} 최고 기록이에요!` : `${DIFF_KO[g.diff]} 최고 기록은 ${clock(old)}.`));
-  finish();
-}
-function enter(d) {
-  if (!playable()) return;
-  if (sel < 0) return say("먼저 칸을 골라 주세요.");
-  if (g.board[sel]) return say("문제에 있는 숫자는 바꿀 수 없어요.");
-  if (noteMode) {
-    if (g.val[sel]) return say("숫자를 지운 다음 메모해 주세요.");
-    change(() => { g.notes[sel] ^= 1 << (d - 1); });
-  } else change(() => { if (g.val[sel] === d) g.val[sel] = 0; else g.val[sel] = d; });
-}
+// Small notes stay under a written number, so erasing the number uncovers them.
 function erase() {
-  if (!playable() || sel < 0 || g.board[sel]) return;
-  // Notes stay under a written number, so erasing the number brings them back.
-  change(() => { if (g.val[sel]) g.val[sel] = 0; else g.notes[sel] = 0; });
-}
-function step(from, to) {
-  if (!playable() || !from.length) return;
-  to.push(snap());
-  Object.assign(g, from.pop());
-  say(""); finish();
-}
-function setPaused(x) {
-  if (!g || g.done || busy) return;
-  paused = x; save(); draw();
+  if (!writable()) return;
+  if (g.val[sel]) g.val[sel] = 0; else g.notes[sel] = 0;
+  save(); draw();
 }
 
 function start(diff, clues) {
-  busy = true; paused = false; sel = -1; undo = []; redo = [];
-  say("");
-  if (g) draw(); else drawCover();
-  setTimeout(() => {
-    const { board, solution } = generateGraded(diff, clues);
-    g = { diff, board, solution, val: board.slice(), notes: Array(81).fill(0), sec: 0, done: false, clues };
-    busy = false; save(); draw();
-  }, 50);  // let the cover paint first
+  const { board, solution } = generateGraded(diff, clues);
+  g = { diff, clues, board, solution, val: board.slice(), notes: Array(81).fill(0) };
+  sel = -1; small = false;
+  save(); draw();
 }
 
-$("note").onclick = () => { noteMode = !noteMode; draw(); };
-$("undo").onclick = () => step(undo, redo);
-$("redo").onclick = () => step(redo, undo);
+$("note").onclick = () => { small = !small; draw(); };
 $("erase").onclick = erase;
-$("grade").onclick = gradeBoard;
-$("reset").onclick = () => { if (playable()) { change(() => { g.val = g.board.slice(); g.notes = Array(81).fill(0); });
-  say("처음 상태로 돌렸어요. '취소'로 되돌릴 수 있어요."); } };
-$("time").onclick = () => setPaused(!paused);
-$("cbtn").onclick = () => setPaused(false);
 $("new").onclick = () => {
-  if (busy) return;
-  $("warn").hidden = !g || g.done || g.val.join() === g.board.join();
+  $("warn").hidden = !g || (g.val.join() === g.board.join() && !g.notes.some(Boolean));
   $("dlg").returnValue = "";
   $("dlg").showModal();
 };
@@ -529,19 +436,12 @@ $("dlg").onclose = () => {
 $("clues").onkeydown = e => { if (e.key === "Enter") e.preventDefault(); };
 
 document.addEventListener("keydown", e => {
-  if ($("dlg").open || !playable()) return;
-  const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
-  if (mod) {
-    if (k === "z") { e.preventDefault(); e.shiftKey ? step(redo, undo) : step(undo, redo); }
-    if (k === "y") { e.preventDefault(); step(redo, undo); }
-    return;
-  }
-  if (e.altKey) return;
+  if ($("dlg").open || e.ctrlKey || e.metaKey || e.altKey) return;
   const digit = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
-  if (digit) return enter(+digit[1]);
+  if (digit) return write(+digit[1]);
   if (e.code === "KeyN") return $("note").click();  // by position, so it works in Korean input mode
-  if (k === "backspace" || k === "delete" || k === "0") { e.preventDefault(); return erase(); }
-  const move = { arrowup: [-1, 0], arrowdown: [1, 0], arrowleft: [0, -1], arrowright: [0, 1] }[k];
+  if (["Backspace", "Delete", "0"].includes(e.key)) { e.preventDefault(); return erase(); }
+  const move = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
   if (move) {
     e.preventDefault();
     if (sel < 0) sel = 40;
@@ -550,24 +450,17 @@ document.addEventListener("keydown", e => {
     draw();
   }
 });
-setInterval(() => {
-  if (!playable() || document.hidden || $("dlg").open) return;
-  g.sec++; drawTime();
-  if (g.sec % 5 === 0) save();
-}, 1000);
-document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
 
 function boot(d) {
-  const s = d?.g || load(KEY);
-  if (s?.board?.length === 81 && s.solution?.length === 81 && s.val?.length === 81 && s.notes?.length === 81) {
-    g = s; sel = d?.sel ?? -1; noteMode = !!d?.noteMode; paused = !!d?.paused; undo = d?.undo || []; redo = d?.redo || [];
+  const s = d?.g || load();
+  if (["board", "solution", "val", "notes"].every(k => s?.[k]?.length === 81)) {
+    g = s; sel = d?.sel ?? -1; small = !!d?.small;
     $("clues").value = g.clues || 30;
-    if (g.done) say("다 푼 판이에요. 새 게임을 시작해 보세요.");
     draw();
   } else start("medium", 30);
 }
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({ g, sel, noteMode, paused, undo, redo }));
+hot?.snapshot?.(() => ({ g, sel, small }));
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 }
 </script>
